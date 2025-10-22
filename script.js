@@ -47,6 +47,8 @@ var firstNumber;
 var secondNumber;
 var firstOperator;
 var equalNumber;
+var equalActive = 0;
+var alternativeArithmetic = false;
 var operationExecuted = false;
 var twiceInRow = 0;
 
@@ -101,9 +103,15 @@ function handleNumber(number) {
   twiceInRow = 0;
   operationExecuted = false;
 
-  if (DisplayValue === "0" || operatorClicked) {
+  if (DisplayValue === "0" || operatorClicked || equalActive >= 2) {
     setDisplay(number);
     operatorClicked = false;
+    if (equalActive >= 2) {
+      operatorClickedTwo = false;
+      equalNumber = firstNumber;
+      firstNumber = undefined;
+      alternativeArithmetic = true;
+    }
   } else {
     var newDisplay = getDisplay() + number;
     setDisplay(newDisplay);
@@ -123,12 +131,6 @@ function handleNumber(number) {
  */
 
 function handleOperator(nextOperator) {
-  // cases
-  // 5 + 5 should equal 10
-  // 5 + 5 - 2 should equal 8
-  // 5 + 5 = * 3 should equal 30
-  // 5 + 5 + + - 4 should equal 6
-  // 5 + 6 + 7 - +
   twiceInRow += 1;
   console.log(twiceInRow);
   if (twiceInRow >= 2) {
@@ -137,27 +139,31 @@ function handleOperator(nextOperator) {
       firstNumber = parseFloat(getDisplay());
       secondNumber = undefined;
       operatorClickedTwo = true;
+      equalActive = 0;
     } else {
       //firstOperator = nextOperator;
       firstNumber = parseFloat(getDisplay());
       secondNumber = undefined;
+      equalActive += 1;
     }
   } else if (
     !firstNumber &&
     nextOperator.charAt(0) !== "=" &&
     twiceInRow <= 2
   ) {
+    equalActive = 0;
     firstOperator = nextOperator;
     firstNumber = parseFloat(getDisplay());
-
     operatorClicked = true;
     operatorClickedTwo = true;
   } else if (firstNumber && operatorClickedTwo && firstOperator) {
+    const opperand = alternativeArithmetic ? equalNumber : firstNumber;
     secondNumber = parseFloat(getDisplay());
-    executeOperation(firstNumber, secondNumber, firstOperator);
+    executeOperation(opperand, secondNumber, firstOperator);
     firstOperator = nextOperator;
     operationExecuted = true;
     operatorClicked = true;
+    alternativeArithmetic = false;
     if (firstOperator !== "=") {
       operatorClickedTwo = true;
     } else {
@@ -178,30 +184,25 @@ function executeOperation(numOne, numTwo, operator) {
   switch (operatorChar) {
     case "+":
       firstNumber = numOne + numTwo;
-      equalNumber = firstNumber;
       setDisplay(firstNumber);
       console.log(firstNumber);
       break;
     case "-":
       firstNumber = numOne - numTwo;
-      equalNumber = firstNumber;
       setDisplay(firstNumber);
       console.log(firstNumber);
       break;
     case "*":
       firstNumber = numOne * numTwo;
-      equalNumber = firstNumber;
       setDisplay(firstNumber);
       console.log(firstNumber);
       break;
     case "/":
       firstNumber = numOne / numTwo;
-      equalNumber = firstNumber;
       setDisplay(firstNumber);
       console.log(firstNumber);
       break;
   }
-  equalNumber = firstNumber;
 }
 
 /**
@@ -218,7 +219,9 @@ function resetCalculator() {
   secondOperator = undefined;
   operationDone = false;
   equalNumber = undefined;
+  equalActive = 0;
   operationExecuted = false;
+  alternativeArithmetic = false;
   twiceInRow = 0;
   setDisplay("0");
 }
