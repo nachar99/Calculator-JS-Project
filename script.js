@@ -233,7 +233,7 @@ function clearEntry() {
   } else {
     if (entry == "0") {
       return setDisplay("0");
-    } else {
+    } else if (numOne) {
       var entryOne = getDisplay().slice(0, -1);
       setDisplay(entryOne);
     }
