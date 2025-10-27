@@ -228,14 +228,19 @@ function resetCalculator() {
 
 function clearEntry() {
   var entry = parseFloat(getDisplay());
+  var length = getDisplay().length;
   if (operationExecuted) {
     return;
   } else {
     if (entry == "0") {
       return setDisplay("0");
-    } else if (numOne) {
-      var entryOne = getDisplay().slice(0, -1);
-      setDisplay(entryOne);
+    } else {
+      if (length > 1) {
+        var entryOne = getDisplay().slice(0, -1);
+        setDisplay(entryOne);
+      } else {
+        return setDisplay("0");
+      }
     }
   }
 }
